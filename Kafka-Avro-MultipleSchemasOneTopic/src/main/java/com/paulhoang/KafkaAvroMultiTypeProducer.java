@@ -6,8 +6,14 @@ package com.paulhoang;
 
 import static io.confluent.kafka.serializers.AbstractKafkaAvroSerDeConfig.VALUE_SUBJECT_NAME_STRATEGY;
 
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import io.confluent.kafka.serializers.subject.TopicRecordNameStrategy;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
 import java.util.Properties;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.Producer;
@@ -22,9 +28,25 @@ public class KafkaAvroMultiTypeProducer {
 
   public static final String COMBINED_TOPIC = "combined-topic";
 
-  public static void main(String[] args) {
+  static class MyHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      String response = "This is the response";
+      t.sendResponseHeaders(200, response.length());
+      OutputStream os = t.getResponseBody();
+      os.write(response.getBytes());
+      os.close();
+    }
+  }
+
+  public static void main(String[] args) throws IOException, InterruptedException {
+    HttpServer server = HttpServer.create(new InetSocketAddress(8000), 0);
+    server.createContext("/health", new MyHandler());
+    server.setExecutor(null); // creates a default executor
+    server.start();
+
     Properties properties = new Properties();
-    properties.setProperty("bootstrap.servers", "127.0.0.1:9092");
+    properties.setProperty("bootstrap.servers", "127.0.0.1:31090");
     properties.setProperty("acks", "all");
     properties.setProperty("retries", "10");
 
@@ -66,6 +88,9 @@ public class KafkaAvroMultiTypeProducer {
     });
     profileProducer.flush();
     profileProducer.close();
+
+
+    Thread.sleep(100000);
   }
 
   private static Profile createProfile() {

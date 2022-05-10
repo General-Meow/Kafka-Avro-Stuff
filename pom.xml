@@ -13,6 +13,7 @@
     <module>Kafka-Avro-example-v2</module>
     <module>CourseFiles</module>
     <module>Kafka-Avro-MultipleSchemasOneTopic</module>
+    <module>BasicKafkaStreams</module>
   </modules>
 
 </project>
