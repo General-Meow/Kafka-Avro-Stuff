@@ -16,20 +16,20 @@ import org.apache.kafka.common.serialization.StringSerializer;
 public class KafkaAvroProducer {
 
   public static void main(String[] args) {
+    //setup the standard kafka properties
     System.out.println("DERP");
     Properties properties = new Properties();
     properties.setProperty("bootstrap.servers", "localhost:9092");
     properties.setProperty("acks", "all");
     properties.setProperty("retries", "10");
-
     properties.setProperty("schema.registry.url", "http://localhost:8081");
 
+    //ensure we use the right serder and have the avro value serialiser
     properties.setProperty("key.serializer", StringSerializer.class.getName());
     properties.setProperty("value.serializer", KafkaAvroSerializer.class.getName());
-
     Producer<String, User> producer = new KafkaProducer<>(properties);
 
-
+    //Use the avro maven build plugin to generate the classes from the avro schemas
     User.Builder userBuilder = User.newBuilder();
     final User user = userBuilder
         .setFirstName("Paul")
@@ -41,7 +41,8 @@ public class KafkaAvroProducer {
         .setReceiveEmails(false)
         .build();
 
-    ProducerRecord<String, User> producerRecord = new ProducerRecord<>("user-topic", user);
+    //because we send the data using the built avro dto, it knows to use that schema
+    ProducerRecord<String, User> producerRecord = new ProducerRecord<>("user-topic", "key-1", user);
     producer.send(producerRecord, new Callback() {
       @Override
       public void onCompletion(RecordMetadata recordMetadata, Exception e) {

@@ -1,0 +1,23 @@
+
+{
+  "name": "yb-orders-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.yugabytedb.YugabyteDBgRPCConnector",
+
+    "tasks.max": "1",
+
+    "database.hostname": "yugabyte",
+    "database.port": "5433",
+    "database.master.addresses": "yugabyte:7100",
+
+    "database.user": "yugabyte",
+    "database.password": "yugabyte",
+    "database.dbname": "ecommerce",
+
+    "database.server.name": "ecommerce-server",
+
+    "database.streamid": "e1ea61ffbad09fba7e4554dfcd006eba",
+    "table.include.list": "public.orders",
+    "decimal.handling.mode": "string"
+  }
+}
